@@ -1,4 +1,5 @@
 import { headers } from 'next/headers'
+import { TRUST_PROXY } from './env'
 
 const hits = new Map<string, number[]>()
 
@@ -17,6 +18,6 @@ export const allow = (key: string, max: number, windowMs: number): boolean => {
 
 /** Without a trusted proxy the client address is unknown, so callers share one bucket. */
 export const clientKey = async (): Promise<string> =>
-  process.env.TRUST_PROXY === 'true'
+  TRUST_PROXY
     ? ((await headers()).get('x-forwarded-for')?.split(',').pop()?.trim() ?? 'unknown')
     : 'all'

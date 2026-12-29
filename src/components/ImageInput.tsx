@@ -42,7 +42,7 @@ export function ImageInput({
             if (result.id && result.url) onChange({ id: result.id, url: result.url })
             else setError(result.error ?? 'Upload failed.')
           } catch {
-            setError('Upload failed. Files must be 5 MB or smaller.')
+            setError('Upload failed. Files must be 4 MB or smaller.')
           }
           setBusy(false)
         }}

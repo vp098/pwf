@@ -40,14 +40,29 @@ ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a long password' pnpm create-admin
 | Enquiries | Built-in leads list with status, notes and CSV export |
 | Search basics | Page titles and descriptions, sitemap.xml and robots.txt per site |
 
+## Deploy on Vercel
+
+1. Import this repository at vercel.com/new and deploy. This first build fails because there is no
+   database yet.
+2. In the project's Storage tab, add a Neon Postgres database and connect it (it sets `DATABASE_URL`).
+3. In the same tab, create a Blob store with **public** access, connect it, and tick
+   **Add a read-write token env var to this connection** (it sets `BLOB_READ_WRITE_TOKEN`).
+4. In Settings, Environment Variables, add `PAYLOAD_SECRET` (a long random string).
+5. Redeploy. The build runs the database migrations.
+
+Leave `ROOT_DOMAIN` unset: published sites are then at `https://<project>.vercel.app/s/<name>`.
+`SERVER_URL` defaults to the project's production domain. Uploads are limited to 4 MB.
+Preview deployments use whatever database they are given and also migrate it.
+
 ## Before going live
 
-- Host it on a server with a persistent disk for `UPLOAD_DIR`, or add a Payload storage adapter
-  (for example S3). Back up the disk and the database.
+- Uploads go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, otherwise to `UPLOAD_DIR`, which
+  must be a persistent disk. Back up the uploads and the database.
 - Point a domain and a wildcard record (`*.yourdomain`) at it, with a wildcard TLS certificate.
   Set `SERVER_URL` and `ROOT_DOMAIN`.
-- Put it behind a proxy that overwrites `X-Forwarded-For` and set `TRUST_PROXY=true`. Without
-  this, rate limits are shared by all visitors. Limits are held in memory, so run one instance.
+- Outside Vercel, put it behind a proxy that overwrites `X-Forwarded-For` and set
+  `TRUST_PROXY=true`, or rate limits are shared by all visitors.
+- Rate limits are held in memory, so each server instance counts separately.
 - Have a lawyer check the starter legal text and write the terms for your own product.
 
 ## Not built yet
