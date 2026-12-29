@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, type ReactNode } from 'react'
 import type { Result } from '@/app/(app)/actions'
+import { actionProblem } from '@/lib/actionError'
 
 export function ActionForm({
   action, children, submit, className,
@@ -11,7 +12,11 @@ export function ActionForm({
   submit: string
   className?: string
 }) {
-  const [state, run, pending] = useActionState(action, null)
+  const [state, run, pending] = useActionState(
+    (previous: Result, form: FormData) =>
+      action(previous, form).catch((e): Result => ({ ok: false, message: actionProblem(e) })),
+    null,
+  )
   return (
     // onSubmit instead of `action` so that a failed save does not clear what was typed.
     <form

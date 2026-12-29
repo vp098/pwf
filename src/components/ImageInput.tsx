@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { uploadFile } from '@/app/(app)/actions'
+import { actionProblem } from '@/lib/actionError'
+import { MAX_UPLOAD_BYTES } from '@/lib/limits'
 
 export type Upload = { id: number; url: string } | null
 
@@ -33,16 +35,20 @@ export function ImageInput({
           const file = e.target.files?.[0]
           e.target.value = ''
           if (!file) return
-          setBusy(true)
           setError('')
+          if (file.size > MAX_UPLOAD_BYTES) {
+            setError(`That file is ${(file.size / 1024 / 1024).toFixed(1)} MB. Files must be 4 MB or smaller.`)
+            return
+          }
+          setBusy(true)
           const form = new FormData()
           form.set('file', file)
           try {
             const result = await uploadFile(form)
             if (result.id && result.url) onChange({ id: result.id, url: result.url })
             else setError(result.error ?? 'Upload failed.')
-          } catch {
-            setError('Upload failed. Files must be 4 MB or smaller.')
+          } catch (e) {
+            setError(`Upload failed. ${actionProblem(e)}`)
           }
           setBusy(false)
         }}

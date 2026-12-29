@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { savePage, type PageInput, type Result } from '@/app/(app)/actions'
+import { actionProblem } from '@/lib/actionError'
 import type { PageKey } from '@/lib/pages'
 import { ImageInput, type Upload } from './ImageInput'
 
@@ -52,7 +53,7 @@ export function PageEditor({ pageKey, initial, canHide }: { pageKey: PageKey; in
           items: s.items.map((i) => ({ title: i.title, text: i.text, image: i.image?.id ?? null })),
         })),
       }
-      const response = await savePage(pageKey, input)
+      const response = await savePage(pageKey, input).catch((e): Result => ({ ok: false, message: actionProblem(e) }))
       setResult(response)
       if (response?.ok) setDirty(false)
     })
