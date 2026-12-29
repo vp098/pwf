@@ -1,0 +1,54 @@
+{
+  "name": "pwf",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PWF: a product where businesses build and publish their own website",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "migrate": "payload migrate",
+    "migrate:create": "payload migrate:create",
+    "create-admin": "payload run scripts/create-admin.ts",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": "^22.23.5 || ^24.22.3 || >=26.13.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "esbuild",
+      "unrs-resolver"
+    ]
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/lora": "^6.0.1",
+    "@fontsource-variable/merriweather": "^6.0.1",
+    "@fontsource-variable/montserrat": "^6.0.1",
+    "@fontsource-variable/source-sans-3": "^6.0.1",
+    "@fontsource/poppins": "^6.0.0",
+    "@payloadcms/db-postgres": "3.97.0",
+    "@payloadcms/next": "3.97.0",
+    "@payloadcms/plugin-multi-tenant": "3.97.0",
+    "@payloadcms/ui": "3.97.0",
+    "graphql": "^16.16.0",
+    "next": "16.5.0",
+    "payload": "3.97.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
