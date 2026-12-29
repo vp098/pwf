@@ -15,10 +15,3 @@ export const TRUSTED_ORIGINS = [
 
 /** Vercel overwrites X-Forwarded-For, so it can be trusted there. */
 export const TRUST_PROXY = process.env.TRUST_PROXY === 'true' || process.env.VERCEL === '1'
-
-export const BLOB_TOKEN = process.env.BLOB_READ_WRITE_TOKEN || ''
-
-/** Public address of a Vercel Blob store, derived from its token the way Payload's adapter does. */
-export const blobBaseUrl = (): string =>
-  process.env.STORAGE_VERCEL_BLOB_BASE_URL ||
-  `https://${BLOB_TOKEN.split('_')[3]?.toLowerCase()}.public.blob.vercel-storage.com`

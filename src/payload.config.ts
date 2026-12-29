@@ -1,6 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -10,7 +10,9 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Sites } from './collections/Sites'
 import { Users } from './collections/Users'
-import { BLOB_TOKEN, SERVER_URL, TRUSTED_ORIGINS } from './lib/env'
+import { BLOB_ENABLED } from './lib/blob'
+import { blobAdapter } from './lib/blobAdapter'
+import { SERVER_URL, TRUSTED_ORIGINS } from './lib/env'
 import { MAX_UPLOAD_BYTES } from './lib/uploads'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -32,11 +34,10 @@ export default buildConfig({
   upload: { limits: { fileSize: MAX_UPLOAD_BYTES }, abortOnLimit: true },
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   plugins: [
-    // Uploads go to Vercel Blob when its token is set, otherwise to UPLOAD_DIR on disk.
-    vercelBlobStorage({
-      collections: { media: true },
-      token: BLOB_TOKEN,
-      enabled: Boolean(BLOB_TOKEN),
+    // Uploads go to Vercel Blob when a store is connected, otherwise to UPLOAD_DIR on disk.
+    cloudStoragePlugin({
+      collections: { media: { adapter: BLOB_ENABLED ? blobAdapter : null, disableLocalStorage: BLOB_ENABLED } },
+      enabled: BLOB_ENABLED,
       alwaysInsertFields: true,
     }),
     multiTenantPlugin({

@@ -6,7 +6,8 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { db, requireSite } from '@/lib/auth'
 import { isFontKey, isHexColor } from '@/lib/brand'
-import { BLOB_TOKEN, TRUST_PROXY } from '@/lib/env'
+import { BLOB_ENABLED } from '@/lib/blob'
+import { TRUST_PROXY } from '@/lib/env'
 import { isPageKey, LEGAL_KEYS, OPTIONAL_KEYS, type PageKey } from '@/lib/pages'
 import { allow, clientKey } from '@/lib/ratelimit'
 import { createAccount, SignupError } from '@/lib/sites'
@@ -65,8 +66,8 @@ export async function signOut() {
 
 export async function uploadFile(form: FormData): Promise<{ id?: number; url?: string; error?: string }> {
   const { payload, siteId, scoped, user } = await requireSite()
-  if (process.env.VERCEL && !BLOB_TOKEN)
-    return { error: 'Image storage is not set up: add BLOB_READ_WRITE_TOKEN in Vercel and redeploy.' }
+  if (process.env.VERCEL && !BLOB_ENABLED)
+    return { error: 'Image storage is not set up: connect a Blob store to this project in Vercel and redeploy.' }
   const file = form.get('file')
   if (!(file instanceof File) || !file.size) return { error: 'Choose a file.' }
   if (file.size > MAX_UPLOAD_BYTES) return { error: 'Files must be 4 MB or smaller.' }

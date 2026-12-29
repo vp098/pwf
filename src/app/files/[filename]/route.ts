@@ -1,7 +1,7 @@
 import { readFile } from 'fs/promises'
 import path from 'path'
 import { db } from '@/lib/auth'
-import { BLOB_TOKEN, blobBaseUrl } from '@/lib/env'
+import { BLOB_ENABLED, readBlob } from '@/lib/blob'
 import { UPLOAD_DIR } from '@/lib/uploads'
 
 /** Serves uploaded images and fonts to site visitors. Names are random UUIDs. */
@@ -16,10 +16,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ filename: 
     'x-content-type-options': 'nosniff',
     'cache-control': 'public, max-age=31536000, immutable',
   }
-  if (BLOB_TOKEN) {
-    const stored = await fetch(`${blobBaseUrl()}/${encodeURIComponent(media.filename)}`)
-    if (!stored.ok) return new Response('Not found', { status: 404 })
-    return new Response(stored.body, { headers })
+  if (BLOB_ENABLED) {
+    const stream = await readBlob(media.filename)
+    return stream ? new Response(stream, { headers }) : new Response('Not found', { status: 404 })
   }
   try {
     const data = await readFile(path.join(UPLOAD_DIR, path.basename(media.filename)))
